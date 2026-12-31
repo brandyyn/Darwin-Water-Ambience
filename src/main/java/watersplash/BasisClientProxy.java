@@ -11,6 +11,7 @@ public class BasisClientProxy extends BasisCommonProxy{
     	WeatherHelper weatherevent = new WeatherHelper();
         MinecraftForge.EVENT_BUS.register(weatherevent);
 		FMLCommonHandler.instance().bus().register(weatherevent);
+        MinecraftForge.EVENT_BUS.register(new ParticleSheets());
 		
 	}
 

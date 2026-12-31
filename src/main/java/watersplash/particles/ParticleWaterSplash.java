@@ -12,13 +12,14 @@ import net.minecraft.block.material.Material;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.EntityFX;
 import net.minecraft.client.renderer.Tessellator;
+import net.minecraft.client.renderer.texture.TextureMap;
 import net.minecraft.entity.Entity;
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.IIcon;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.BiomeGenBase;
 import watersplash.ColorUtils;
 import watersplash.ConfigurationMoD;
-import watersplash.WATERMAIN;
+import watersplash.ParticleSheets;
 
 public class ParticleWaterSplash extends EntityFX
 {
@@ -28,9 +29,6 @@ private int outTime,inTime;
 private Entity entityL;
 private boolean spawnedTrail = false;
 private double y;
-private static final ResourceLocation TEX_SPLASH = new ResourceLocation(WATERMAIN.MODID, "textures/gui/particles2.png");
-private static final ResourceLocation TEX_SPLASH_WLM = new ResourceLocation(WATERMAIN.MODID, "textures/gui/particlesWLM.png");
-private static final ResourceLocation TEX_FOAM = new ResourceLocation(WATERMAIN.MODID, "textures/gui/particlesFoam.png");
 private final boolean isToxicWaste;
 
 public ParticleWaterSplash(World theWorld, double par2, double par4, double par6, Entity entity, BiomeGenBase biomeGenBase, byte meta, boolean isWLMToxicWaste) {
@@ -187,62 +185,51 @@ this.setDead();
         GL11.glDepthMask(true);
         GL11.glEnable(GL11.GL_ALPHA_TEST);
 
-        int brightness = this.getBrightnessForRender(0.0F);
-        Minecraft mc = Minecraft.getMinecraft();
+        IIcon water = isToxicWaste ? ParticleSheets.splashWLM : ParticleSheets.splash;
 
-        mc.getTextureManager().bindTexture(isToxicWaste ? TEX_SPLASH_WLM : TEX_SPLASH);
+        Minecraft.getMinecraft().getTextureManager().bindTexture(TextureMap.locationItemsTexture);
         par1Tessellator.startDrawingQuads();
-        par1Tessellator.setBrightness(brightness);
+        par1Tessellator.setBrightness(this.getBrightnessForRender(0.0F));
 
         if (isToxicWaste)
             par1Tessellator.setColorRGBA(255, 255, 255, (int) this.particleAlpha);
         else
             par1Tessellator.setColorRGBA((int) this.particleRed, (int) this.particleGreen, (int) this.particleBlue, (int) this.particleAlpha);
 
-        render(par1Tessellator, par2, false);
+        render(par1Tessellator, par2, water, false);
         if (inTime >= 0)
-            render(par1Tessellator, par2, true);
+            render(par1Tessellator, par2, water, true);
 
-        par1Tessellator.draw();
-
-        mc.getTextureManager().bindTexture(TEX_FOAM);
-        par1Tessellator.startDrawingQuads();
-        par1Tessellator.setBrightness(brightness);
         par1Tessellator.setColorRGBA(255, 255, 255, (int) this.particleAlpha);
 
-        render(par1Tessellator, par2, false);
+        render(par1Tessellator, par2, ParticleSheets.foam, false);
         if (inTime >= 0)
-            render(par1Tessellator, par2, true);
+            render(par1Tessellator, par2, ParticleSheets.foam, true);
 
         par1Tessellator.draw();
+        GL11.glDisable(GL11.GL_BLEND);
     }
 
 
-public void render(Tessellator p_70539_1_, float p_70539_2_, boolean type)
+public void render(Tessellator p_70539_1_, float p_70539_2_, IIcon icon, boolean type)
 {	
-    float f6 = 2;
+    int cell;
     float u = 1F;
     float i = 1F;
     if(type) {
-    	f6 = ((float)particleTextureIndexX+inTime)/ 16.0F;
+    	cell = particleTextureIndexX+inTime;
     	u = 0.9F;
     	i = (float) (2.1F*ConfigurationMoD.SPLASH_SCALE_MODIFIER_HEIGHT);
     }else {
-    	f6 = ((float)particleTextureIndexX+outTime)/ 16.0F;
+    	cell = particleTextureIndexX+outTime;
     }
     
-    float f7 = f6 + 0.0624375F;
-    float f8 = (float)this.particleTextureIndexY / 16.0F;
-    float f9 = f8 + 0.0624375F;
+    float f6 = icon.getInterpolatedU(cell);
+    float f7 = icon.getInterpolatedU(cell + ParticleSheets.CELL);
+    float f8 = icon.getInterpolatedV(this.particleTextureIndexY);
+    float f9 = icon.getInterpolatedV(this.particleTextureIndexY + ParticleSheets.CELL);
     float f10 = (float)(0.1F * this.particleScale*u);
 
-    if (this.particleIcon != null)
-    {
-        f6 = this.particleIcon.getMinU();
-        f7 = this.particleIcon.getMaxU();
-        f8 = this.particleIcon.getMinV();
-        f9 = this.particleIcon.getMaxV();
-    }
     float x = (float)(this.prevPosX + (this.posX - this.prevPosX) * (double)p_70539_2_ - interpPosX);
     float y = (float)(this.prevPosY + (this.posY - this.prevPosY) * (double)p_70539_2_ - interpPosY);
     float z = (float)(this.prevPosZ + (this.posZ - this.prevPosZ) * (double)p_70539_2_ - interpPosZ);

@@ -9,13 +9,14 @@ import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.EntityFX;
 import net.minecraft.client.renderer.Tessellator;
+import net.minecraft.client.renderer.texture.TextureMap;
 import net.minecraft.entity.Entity;
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.IIcon;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.BiomeGenBase;
 import watersplash.ConfigurationMoD;
+import watersplash.ParticleSheets;
 import watersplash.TextureRegister;
-import watersplash.WATERMAIN;
 
 public class ParticleLavaSplash extends EntityFX
 {
@@ -85,8 +86,6 @@ public int getBrightnessForRender(float p_70070_1_)
     return 200;   
 }
 
-private static final ResourceLocation TEX_PARTICLES = new ResourceLocation(WATERMAIN.MODID, "textures/gui/particles.png");
-
 @Override
 public int getFXLayer()
 {
@@ -98,9 +97,10 @@ public int getFXLayer()
 public void renderParticle(Tessellator par1Tessellator, float par2, float par3, float par4, float par5, float par6, float par7)
 {
     GL11.glEnable(GL11.GL_BLEND);
+    GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
     GL11.glDepthMask(true);
     GL11.glEnable(GL11.GL_ALPHA_TEST);
-    Minecraft.getMinecraft().getTextureManager().bindTexture(TEX_PARTICLES);
+    Minecraft.getMinecraft().getTextureManager().bindTexture(TextureMap.locationItemsTexture);
     par1Tessellator.startDrawingQuads();
     par1Tessellator.setColorOpaque_F(this.particleRed / 255.0F, this.particleGreen / 255.0F, this.particleBlue / 255.0F);
     par1Tessellator.setBrightness(200);
@@ -108,32 +108,26 @@ public void renderParticle(Tessellator par1Tessellator, float par2, float par3, 
     render(par1Tessellator, par2, par3, par4, par5, par6, par7);
 
     par1Tessellator.draw();
+    GL11.glDisable(GL11.GL_BLEND);
 }
 
 
 public void render(Tessellator p_70539_1_, float p_70539_2_, float par3, float par4, float par5, float par6, float par7)
 {	
-    float f6 = 2;
+    IIcon icon = ParticleSheets.particles;
     float u = 1F;
     float i = 1F;
     
-    	f6 = ((float)particleTextureIndexX)/ 16.0F;
     	u = 0.9F;
     	i = (float) (1.1F*ConfigurationMoD.SPLASH_SCALE_MODIFIER_HEIGHT);
     
     
-    float f7 = f6 + 0.0624375F;
-    float f8 = (float)this.particleTextureIndexY / 16.0F;
-    float f9 = f8 + 0.0624375F;
+    float f6 = icon.getInterpolatedU(particleTextureIndexX);
+    float f7 = icon.getInterpolatedU(particleTextureIndexX + ParticleSheets.CELL);
+    float f8 = icon.getInterpolatedV(this.particleTextureIndexY);
+    float f9 = icon.getInterpolatedV(this.particleTextureIndexY + ParticleSheets.CELL);
     float f10 = (float)(0.1F * this.particleScale*u);
 
-    if (this.particleIcon != null)
-    {
-        f6 = this.particleIcon.getMinU();
-        f7 = this.particleIcon.getMaxU();
-        f8 = this.particleIcon.getMinV();
-        f9 = this.particleIcon.getMaxV();
-    }
     float x = (float)(this.prevPosX + (this.posX - this.prevPosX) * (double)p_70539_2_ - interpPosX);
     float y = (float)(this.prevPosY + (this.posY - this.prevPosY) * (double)p_70539_2_ - interpPosY);
     float z = (float)(this.prevPosZ + (this.posZ - this.prevPosZ) * (double)p_70539_2_ - interpPosZ);
