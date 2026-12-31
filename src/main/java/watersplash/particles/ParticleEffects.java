@@ -9,11 +9,11 @@ import net.minecraft.world.biome.BiomeGenBase;
 public class ParticleEffects
 {
 	 private static Minecraft mc = Minecraft.getMinecraft();
-	 private static World theWorld = mc.theWorld;
 
 
 	 public static void spawnEntityParticle(String particleName, Entity entity, BiomeGenBase biomeGenBase,String Type, byte meta) {
-		 if (mc != null)
+		 World theWorld = mc != null ? mc.theWorld : null;
+		 if (theWorld != null)
 		 {
 		 EntityFX var21 = null;
 
@@ -52,7 +52,8 @@ public class ParticleEffects
 	 
 		 
 	 public static EntityFX spawnParticle(String particleName, double par2, double par4, double par6, double par8, double par10, double par12){
-	 if (mc != null)
+	 World theWorld = mc != null ? mc.theWorld : null;
+	 if (theWorld != null)
 	 {
 		 
 	 EntityFX var21 = null;
@@ -68,7 +69,8 @@ public class ParticleEffects
 
 
 	public static void spawnTail(Entity entityL, double poY, boolean b) {
-		 if (mc != null)
+		 World theWorld = mc != null ? mc.theWorld : null;
+		 if (theWorld != null)
 		 {
 		 EntityFX var21 = null;
 		 if(b) {

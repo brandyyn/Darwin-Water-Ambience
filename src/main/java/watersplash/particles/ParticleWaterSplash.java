@@ -28,8 +28,10 @@ private int outTime,inTime;
 private Entity entityL;
 private boolean spawnedTrail = false;
 private double y;
-private String resourceLocation = ":textures/gui/particles2.png";
-private String resourceLocationFoam = ":textures/gui/particlesFoam.png";
+private static final ResourceLocation TEX_SPLASH = new ResourceLocation(WATERMAIN.MODID, "textures/gui/particles2.png");
+private static final ResourceLocation TEX_SPLASH_WLM = new ResourceLocation(WATERMAIN.MODID, "textures/gui/particlesWLM.png");
+private static final ResourceLocation TEX_FOAM = new ResourceLocation(WATERMAIN.MODID, "textures/gui/particlesFoam.png");
+private final boolean isToxicWaste;
 
 public ParticleWaterSplash(World theWorld, double par2, double par4, double par6, Entity entity, BiomeGenBase biomeGenBase, byte meta, boolean isWLMToxicWaste) {
 super(theWorld,(int)entity.posX, (int)entity.posY, (int)entity.posZ);
@@ -63,8 +65,7 @@ this.particleMaxAge = 12;
 this.noClip = false;
 if(theWorld.getBlock((int)entity.posX, (int)entity.posY, (int)entity.posZ).getMaterial() == Material.water)
 	this.posY += 1;
-if(isWLMToxicWaste)
-    resourceLocation = ":textures/gui/particlesWLM.png";
+this.isToxicWaste = isWLMToxicWaste;
 switch (meta) {
     case 1:
         this.posY-= 0.2;
@@ -169,38 +170,34 @@ this.setDead();
     }
 
     @Override
+    public int getFXLayer()
+    {
+        return 3;
+    }
+
+    @Override
     @SideOnly(Side.CLIENT)
     public void renderParticle(Tessellator par1Tessellator, float par2, float par3, float par4, float par5, float par6, float par7)
     {
+        if (this.particleScale <= 0.0F)
+            return;
 
-        par1Tessellator.draw();
         GL11.glEnable(GL11.GL_BLEND);
         GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
         GL11.glDepthMask(true);
         GL11.glEnable(GL11.GL_ALPHA_TEST);
 
-        Minecraft.getMinecraft().getTextureManager().bindTexture(new ResourceLocation(WATERMAIN.MODID+ resourceLocation));
+        int brightness = this.getBrightnessForRender(0.0F);
+        Minecraft mc = Minecraft.getMinecraft();
+
+        mc.getTextureManager().bindTexture(isToxicWaste ? TEX_SPLASH_WLM : TEX_SPLASH);
         par1Tessellator.startDrawingQuads();
+        par1Tessellator.setBrightness(brightness);
 
-        par1Tessellator.setBrightness(this.getBrightnessForRender(0.0F));
-
-        if(resourceLocation.equals(":textures/gui/particlesWLM.png"))
+        if (isToxicWaste)
             par1Tessellator.setColorRGBA(255, 255, 255, (int) this.particleAlpha);
         else
             par1Tessellator.setColorRGBA((int) this.particleRed, (int) this.particleGreen, (int) this.particleBlue, (int) this.particleAlpha);
-
-        render(par1Tessellator, par2, false);
-        if(inTime >= 0)
-            render(par1Tessellator, par2, true);
-
-        par1Tessellator.draw();
-
-
-        Minecraft.getMinecraft().getTextureManager().bindTexture(new ResourceLocation(WATERMAIN.MODID + resourceLocationFoam));
-        par1Tessellator.startDrawingQuads();
-
-        par1Tessellator.setBrightness(this.getBrightnessForRender(0.0F));
-        par1Tessellator.setColorRGBA(255, 255, 255, (int) this.particleAlpha);
 
         render(par1Tessellator, par2, false);
         if (inTime >= 0)
@@ -208,9 +205,16 @@ this.setDead();
 
         par1Tessellator.draw();
 
-        Minecraft.getMinecraft().getTextureManager().bindTexture( new ResourceLocation("textures/particle/particles.png"));
+        mc.getTextureManager().bindTexture(TEX_FOAM);
         par1Tessellator.startDrawingQuads();
+        par1Tessellator.setBrightness(brightness);
+        par1Tessellator.setColorRGBA(255, 255, 255, (int) this.particleAlpha);
 
+        render(par1Tessellator, par2, false);
+        if (inTime >= 0)
+            render(par1Tessellator, par2, true);
+
+        par1Tessellator.draw();
     }
 
 

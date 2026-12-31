@@ -70,22 +70,27 @@ this.rotationYaw = entity.rotationYaw ;
     	return 200;   
 	}
 
+	private static final ResourceLocation TEX_PARTICLES = new ResourceLocation(WATERMAIN.MODID, "textures/gui/particles.png");
+
+	@Override
+	public int getFXLayer()
+	{
+		return 3;
+	}
+
 	@Override
 	@SideOnly(Side.CLIENT)
 	public void renderParticle(Tessellator par1Tessellator, float par2, float par3, float par4, float par5, float par6, float par7)
 	{
-
-	par1Tessellator.draw();
-	GL11.glEnable(GL11.GL_BLEND);
-	GL11.glDepthMask(false);
-	GL11.glEnable(GL11.GL_ALPHA_TEST);
-	Minecraft.getMinecraft().getTextureManager().bindTexture(new ResourceLocation(WATERMAIN.MODID+":textures/gui/particles.png"));
-	par1Tessellator.startDrawingQuads();
-	par1Tessellator.setBrightness(200);//make sure you have this!!
-	render(par1Tessellator, par2, -0.99F, 1.22F, 0.002F, -0.01F, -0.99F);
-	par1Tessellator.draw();
-	par1Tessellator.startDrawingQuads();
-	Minecraft.getMinecraft().getTextureManager().bindTexture( new ResourceLocation("textures/particle/particles.png"));
+		GL11.glEnable(GL11.GL_BLEND);
+		GL11.glDepthMask(false);
+		GL11.glEnable(GL11.GL_ALPHA_TEST);
+		Minecraft.getMinecraft().getTextureManager().bindTexture(TEX_PARTICLES);
+		par1Tessellator.startDrawingQuads();
+		par1Tessellator.setBrightness(200);
+		render(par1Tessellator, par2, -0.99F, 1.22F, 0.002F, -0.01F, -0.99F);
+		par1Tessellator.draw();
+		GL11.glDepthMask(true);
 	}
 
 
