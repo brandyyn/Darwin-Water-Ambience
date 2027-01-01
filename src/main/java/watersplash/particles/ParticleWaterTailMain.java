@@ -49,10 +49,14 @@ public void onUpdate()
 		this.prevPosZ = this.posZ;
 
 		
-		Material m = entityL.worldObj.getBlock((int)entityL.posX, (int)entityL.posY-1, (int)entityL.posZ).getMaterial();
 		Material m2 = entityL.worldObj.getBlock((int)entityL.posX, (int)entityL.posY, (int)entityL.posZ).getMaterial();
+		Material m = m2 == Material.water ? Material.water : entityL.worldObj.getBlock((int)entityL.posX, (int)entityL.posY-1, (int)entityL.posZ).getMaterial();
+		if (m2 != Material.water && m != Material.water) {
+			this.setDead();
+			return;
+		}
 		int meta = 0;
-		if((m2 == Material.water || m == Material.water) && (entityL.motionX != 0 || entityL.motionZ != 0) && ++timer > ConfigurationMoD.TRAIL_RARITY_MODIFIER){
+		if((entityL.motionX != 0 || entityL.motionZ != 0) && ++timer > ConfigurationMoD.TRAIL_RARITY_MODIFIER){
 			double poY = 0;
 			int o = 0 ;
 			 while((o<5)) {
@@ -150,6 +154,12 @@ public void onUpdate()
 	public int getBrightnessForRender(float p_70070_1_)
 	{
 		return 200;   
+	}
+
+	@Override
+	public int getFXLayer()
+	{
+		return 3;
 	}
 
 	@Override

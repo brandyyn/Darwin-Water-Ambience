@@ -72,35 +72,35 @@ public class EntityRainProperties implements IExtendedEntityProperties {
 			}
 
 
-			Block b = this.entity.worldObj.getBlock((int) entity.posX, y, (int) entity.posZ);
+			int x = (int) entity.posX;
+			int z = (int) entity.posZ;
+			Block b = this.entity.worldObj.getBlock(x, y, z);
 
 			if (b != null) {
+				Material mat = b.getMaterial();
 				if (!trigger) {
-					if (b.getMaterial() == Material.water) {
+					if (mat == Material.water) {
 						trigger = true;
 						time = 0;
 						if(b.getUnlocalizedName().equals("tile.toxicWasteBlock"))
-							ParticleEffects.spawnEntityParticle("ParticleSplash", entity, entity.worldObj.getBiomeGenForCoords((int) entity.posX, (int) entity.posZ), "Waste", (byte)entity.worldObj.getBlockMetadata((int) entity.posX, y, (int) entity.posZ));
+							ParticleEffects.spawnEntityParticle("ParticleSplash", entity, entity.worldObj.getBiomeGenForCoords(x, z), "Waste", (byte)entity.worldObj.getBlockMetadata(x, y, z));
 						else
-							ParticleEffects.spawnEntityParticle("ParticleSplash", entity, entity.worldObj.getBiomeGenForCoords((int) entity.posX, (int) entity.posZ), "Water", (byte)entity.worldObj.getBlockMetadata((int) entity.posX, y, (int) entity.posZ));
+							ParticleEffects.spawnEntityParticle("ParticleSplash", entity, entity.worldObj.getBiomeGenForCoords(x, z), "Water", (byte)entity.worldObj.getBlockMetadata(x, y, z));
 					}
-					if (ConfigurationMoD.Enable_SPLASH_LAVA && b.getMaterial() == Material.lava) {
+					if (ConfigurationMoD.Enable_SPLASH_LAVA && mat == Material.lava) {
 						trigger = true;
 						time = 0;
-						ParticleEffects.spawnEntityParticle("ParticleSplash", entity, entity.worldObj.getBiomeGenForCoords((int) entity.posX, (int) entity.posZ), "Lava", (byte)entity.worldObj.getBlockMetadata((int) entity.posX, y, (int) entity.posZ));
+						ParticleEffects.spawnEntityParticle("ParticleSplash", entity, entity.worldObj.getBiomeGenForCoords(x, z), "Lava", (byte)entity.worldObj.getBlockMetadata(x, y, z));
 					}
 
-				} else {
-					Block bn = this.entity.worldObj.getBlock((int) entity.posX, (int) y, (int) entity.posZ);
-					Block bu = this.entity.worldObj.getBlock((int) entity.posX, (int) y - 1, (int) entity.posZ);
+				} else if (mat != Material.water && mat != Material.lava) {
+					Block bu = this.entity.worldObj.getBlock(x, y - 1, z);
 
 					if (bu != null) {
-						if (!(bu.getMaterial() == Material.water || bu.getMaterial() == Material.lava)) {
-
-							if (!(bn.getMaterial() == Material.water || bn.getMaterial() == Material.lava)) {
-								if (ConfigurationMoD.SPLASH_LOWPERFORMANCEMOD || updateTime()) {
-									trigger = false;
-								}
+						Material matBelow = bu.getMaterial();
+						if (matBelow != Material.water && matBelow != Material.lava) {
+							if (ConfigurationMoD.SPLASH_LOWPERFORMANCEMOD || updateTime()) {
+								trigger = false;
 							}
 						}
 					}
